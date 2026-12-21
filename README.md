@@ -10,6 +10,7 @@ cmless parse app/views/special_collections/zoom.md            # raw sections
 cmless parse app/views/special_collections/zoom.md -m collection  # validated against a model
 cmless collections app/views/special_collections -o collections.json
 cmless exhibits app/views/exhibits -o exhibits.json            # includes sub-pages as children
+cmless primary-source-sets app/views/primary_source_sets -o sets.json  # includes clips as children
 ```
 
 Section helpers read a Markdown snippet from a file or `-` for stdin, so they compose with `parse`:

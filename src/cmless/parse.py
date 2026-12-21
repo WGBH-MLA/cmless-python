@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import re
-from .models import Collection, Exhibit, Author
+from .models import Collection, Exhibit, Author, PrimarySourceSet
 
 
 def parse_cmless(file):
@@ -122,6 +122,60 @@ def parse_exhibits(directory: str) -> list[Exhibit]:
             continue
 
     return exhibits
+
+
+def _parse_primary_source_set(file: str, slug: str) -> PrimarySourceSet:
+    parsed = parse_cmless(file)
+    parsed['Slug'] = slug
+    # Some files have stray punctuation in headings, e.g. "## Cover."
+    parsed = {k.rstrip('.'): v for k, v in parsed.items()}
+    return PrimarySourceSet(**parsed)
+
+
+def parse_primary_source_sets(directory: str) -> list[PrimarySourceSet]:
+    """
+    Parses all primary source sets in the given directory.
+
+    Each set's clips are the pages in the same-named subdirectory and are
+    returned as its children, ordered by their numeric filename prefix
+    (e.g. 2-abc.md comes before 10-xyz.md).
+
+    :param directory: The directory to parse
+    :return: A list of PrimarySourceSet objects
+    """
+    from os import listdir, path
+
+    def clip_order(clip: PrimarySourceSet) -> int:
+        prefix = clip.slug.split('-')[0]
+        return int(prefix) if prefix.isdigit() else 0
+
+    source_sets = []
+    for file in sorted(f for f in listdir(directory) if f.endswith('.md')):
+        slug = file.removesuffix('.md')
+        try:
+            source_set = _parse_primary_source_set(path.join(directory, file), slug)
+        except Exception as e:
+            print(f"Error parsing {slug}: {e}")
+            continue
+
+        clips_path = path.join(directory, slug)
+        if path.isdir(clips_path):
+            clips = []
+            for clip_file in sorted(f for f in listdir(clips_path) if f.endswith('.md')):
+                clip_slug = clip_file.removesuffix('.md')
+                try:
+                    clips.append(
+                        _parse_primary_source_set(
+                            path.join(clips_path, clip_file), clip_slug
+                        )
+                    )
+                except Exception as e:
+                    print(f"Error parsing {slug}/{clip_slug}: {e}")
+            if clips:
+                source_set.children = sorted(clips, key=clip_order)
+        source_sets.append(source_set)
+
+    return source_sets
 
 
 def parse_cmless_thumbnail(markdown_string: str) -> list[dict[str, str]]:
