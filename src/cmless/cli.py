@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from .models import Collection, Exhibit
 from .parse import (
     markdownify,
+    parse_authors_markdown,
     parse_cmless,
     parse_cmless_thumbnail,
     parse_collections,
@@ -21,7 +22,6 @@ from .parse import (
     parse_featured_markdown,
     parse_primary_source_sets,
     parse_records_markdown,
-    pasre_authors_markdown,
 )
 
 app = typer.Typer(
@@ -180,7 +180,7 @@ def authors(
     compact: CompactOption = False,
 ) -> None:
     """Extract authors from a Markdown list of HTML author blocks."""
-    _emit(_quiet(pasre_authors_markdown, source.read()), output, compact)
+    _emit(_quiet(parse_authors_markdown, source.read()), output, compact)
 
 
 @app.command()

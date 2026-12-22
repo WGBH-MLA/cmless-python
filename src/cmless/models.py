@@ -2,7 +2,7 @@ import markdown as md
 from pydantic import BaseModel, ConfigDict, Field
 
 
-def parse_markdown(text: str) -> dict:
+def parse_markdown(text: str) -> str:
     html = md.markdown(text)
     return html
 
@@ -12,7 +12,7 @@ class CMLess(BaseModel):
     CMLess document model
     """
 
-    model_config = ConfigDict(extra='forbid')
+    model_config = ConfigDict(extra="forbid")
 
     title: str = Field(..., alias="Title")
     slug: str = Field(..., alias="Slug")
@@ -44,7 +44,7 @@ class Exhibit(CMLess):
     gallery: str | None = Field(None, alias="Gallery")
     records: str | None = Field(None, alias="Records")
     page: int | None = Field(None, alias="Page")
-    children: list['Exhibit'] | None = None
+    children: list["Exhibit"] | None = None
 
 
 class PrimarySourceSet(CMLess):
@@ -62,12 +62,12 @@ class PrimarySourceSet(CMLess):
     guid: str | None = Field(None, alias="Guid")
     cliptime: str | None = Field(None, alias="Cliptime")
     youmayalsolike: str | None = Field(None, alias="Youmayalsolike")
-    children: list['PrimarySourceSet'] | None = None
+    children: list["PrimarySourceSet"] | None = None
 
 
 class Author(BaseModel):
     """Author model for CMLess documents"""
 
     name: str
-    title: str | None = Field(None)
-    image: str | None = Field(None)
+    title: str | None = Field(default=None)
+    image: str | None = Field(default=None)

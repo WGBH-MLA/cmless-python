@@ -1,6 +1,7 @@
 from cmless.models import Author, Collection, Exhibit, PrimarySourceSet
 from cmless.parse import (
     markdownify,
+    parse_authors_markdown,
     parse_cmless,
     parse_cmless_thumbnail,
     parse_collections,
@@ -8,7 +9,6 @@ from cmless.parse import (
     parse_featured_markdown,
     parse_primary_source_sets,
     parse_records_markdown,
-    pasre_authors_markdown,
 )
 
 
@@ -66,12 +66,13 @@ class TestParseExhibits:
         (tour,) = parse_exhibits(str(tmp_path))
         assert [c.slug for c in tour.children] == ["intro", "one", "two"]
 
-    def test_invalid_child_is_skipped_but_siblings_are_kept(self, tmp_path):
+    def test_invalid_child_is_skipped_but_siblings_are_kept(self, tmp_path, capsys):
         write(tmp_path / "tour.md", "# Tour\n")
         write(tmp_path / "tour" / "good.md", "# Good\n1\n")
         write(tmp_path / "tour" / "bad.md", "# Bad\n\n## Nonsense\nx\n")
         (tour,) = parse_exhibits(str(tmp_path))
         assert [c.slug for c in tour.children] == ["good"]
+        assert "Error parsing tour/bad.md:" in capsys.readouterr().out
 
     def test_invalid_exhibit_is_skipped(self, tmp_path):
         write(tmp_path / "bad.md", "# Bad\n\n## Nonsense\nx\n")
@@ -175,7 +176,7 @@ class TestParseAuthorsMarkdown:
             '  <a class="title">Junior Fellow</a>\n'
             '- <a class="name">Sam</a>'
         )
-        assert pasre_authors_markdown(text) == [
+        assert parse_authors_markdown(text) == [
             Author(
                 name="Kate Mitchell", title="Junior Fellow", image="http://img/kate.jpg"
             ),
@@ -184,7 +185,7 @@ class TestParseAuthorsMarkdown:
 
     def test_entries_without_a_name_are_skipped(self, capsys):
         text = '- <a class="title">Nameless</a>\n- <a class="name">Sam</a>'
-        assert [a.name for a in pasre_authors_markdown(text)] == ["Sam"]
+        assert [a.name for a in parse_authors_markdown(text)] == ["Sam"]
         assert "No author name found" in capsys.readouterr().out
 
 
