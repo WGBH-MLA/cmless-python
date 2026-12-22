@@ -6,6 +6,9 @@ jobs:
   tests:
     name: ⚗️ Application Tests
     uses: WGBH-MLA/.github/.github/workflows/pytest.yml@v1
+    with:
+      secrets: inherit
+      uv_args: '--group test --extra cli --no-dev'
 
   lint:
     name: 👕 Lint
