@@ -1,0 +1,18 @@
+name: 🧪 Integration Tests
+
+on: [ push, pull_request, merge_group, workflow_dispatch ]
+
+jobs:
+  tests:
+    name: ⚗️ Application Tests
+    uses: WGBH-MLA/.github/.github/workflows/pytest.yml@v1
+    with:
+      uv_args: '--group test --extra cli --no-dev'
+
+  lint:
+    name: 👕 Lint
+    uses: WGBH-MLA/.github/.github/workflows/lint.yml@v1
+
+  black:
+    name: 🖤 Black
+    uses: WGBH-MLA/.github/.github/workflows/black.yml@v1

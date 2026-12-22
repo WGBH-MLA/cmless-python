@@ -3,9 +3,10 @@
 import contextlib
 import json
 import sys
+from collections.abc import Callable
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated, Any, Callable
+from typing import Annotated, Any
 
 import typer
 from pydantic import BaseModel
@@ -13,6 +14,7 @@ from pydantic import BaseModel
 from .models import Collection, Exhibit
 from .parse import (
     markdownify,
+    parse_authors_markdown,
     parse_cmless,
     parse_cmless_thumbnail,
     parse_collections,
@@ -20,7 +22,6 @@ from .parse import (
     parse_featured_markdown,
     parse_primary_source_sets,
     parse_records_markdown,
-    pasre_authors_markdown,
 )
 
 app = typer.Typer(
@@ -87,9 +88,7 @@ def _quiet[T](func: Callable[..., T], *args: Any) -> T:
 
 @app.command()
 def parse(
-    file: Annotated[
-        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
-    ],
+    file: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
     model: Annotated[
         ModelName,
         typer.Option(
@@ -181,7 +180,7 @@ def authors(
     compact: CompactOption = False,
 ) -> None:
     """Extract authors from a Markdown list of HTML author blocks."""
-    _emit(_quiet(pasre_authors_markdown, source.read()), output, compact)
+    _emit(_quiet(parse_authors_markdown, source.read()), output, compact)
 
 
 @app.command()

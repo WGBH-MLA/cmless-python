@@ -1,14 +1,14 @@
 from cmless.models import Author, Collection, Exhibit, PrimarySourceSet
 from cmless.parse import (
-    parse_primary_source_sets,
     markdownify,
+    parse_authors_markdown,
     parse_cmless,
     parse_cmless_thumbnail,
     parse_collections,
     parse_exhibits,
     parse_featured_markdown,
+    parse_primary_source_sets,
     parse_records_markdown,
-    pasre_authors_markdown,
 )
 
 
@@ -66,12 +66,13 @@ class TestParseExhibits:
         (tour,) = parse_exhibits(str(tmp_path))
         assert [c.slug for c in tour.children] == ["intro", "one", "two"]
 
-    def test_invalid_child_is_skipped_but_siblings_are_kept(self, tmp_path):
+    def test_invalid_child_is_skipped_but_siblings_are_kept(self, tmp_path, capsys):
         write(tmp_path / "tour.md", "# Tour\n")
         write(tmp_path / "tour" / "good.md", "# Good\n1\n")
         write(tmp_path / "tour" / "bad.md", "# Bad\n\n## Nonsense\nx\n")
         (tour,) = parse_exhibits(str(tmp_path))
         assert [c.slug for c in tour.children] == ["good"]
+        assert "Error parsing tour/bad.md:" in capsys.readouterr().out
 
     def test_invalid_exhibit_is_skipped(self, tmp_path):
         write(tmp_path / "bad.md", "# Bad\n\n## Nonsense\nx\n")
@@ -83,7 +84,10 @@ class TestParsePrimarySourceSets:
     def test_clips_are_children_in_numeric_order_and_headings_are_normalized(
         self, tmp_path
     ):
-        write(tmp_path / "set.md", "# Set\n\n## Introduction\nHi\n\n## Youmayalsolike \n- a,b\n")
+        write(
+            tmp_path / "set.md",
+            "# Set\n\n## Introduction\nHi\n\n## Youmayalsolike \n- a,b\n",
+        )
         write(tmp_path / "set" / "10-b.md", "# Ten\n\n## Guid\ncpb-aacip-1\n")
         write(
             tmp_path / "set" / "2-a.md",
@@ -91,7 +95,11 @@ class TestParsePrimarySourceSets:
         )
         (source_set,) = parse_primary_source_sets(str(tmp_path))
         assert isinstance(source_set, PrimarySourceSet)
-        assert (source_set.slug, source_set.introduction, source_set.youmayalsolike) == (
+        assert (
+            source_set.slug,
+            source_set.introduction,
+            source_set.youmayalsolike,
+        ) == (
             "set",
             "Hi",
             "- a,b",
@@ -168,14 +176,16 @@ class TestParseAuthorsMarkdown:
             '  <a class="title">Junior Fellow</a>\n'
             '- <a class="name">Sam</a>'
         )
-        assert pasre_authors_markdown(text) == [
-            Author(name="Kate Mitchell", title="Junior Fellow", image="http://img/kate.jpg"),
+        assert parse_authors_markdown(text) == [
+            Author(
+                name="Kate Mitchell", title="Junior Fellow", image="http://img/kate.jpg"
+            ),
             Author(name="Sam"),
         ]
 
     def test_entries_without_a_name_are_skipped(self, capsys):
         text = '- <a class="title">Nameless</a>\n- <a class="name">Sam</a>'
-        assert [a.name for a in pasre_authors_markdown(text)] == ["Sam"]
+        assert [a.name for a in parse_authors_markdown(text)] == ["Sam"]
         assert "No author name found" in capsys.readouterr().out
 
 
