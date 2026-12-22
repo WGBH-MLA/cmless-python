@@ -1,6 +1,6 @@
 [project]
 name = "cmless"
-version = "0.2.0"
+version = "0.3.0"
 description = "CMLess python parsers"
 readme = "README.md"
 authors = [{ name = "Harpo Harbert", email = "ryan_harbert@wgbh.org" }]

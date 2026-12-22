@@ -59,6 +59,17 @@ def test_exhibits_nest_children_by_page(content):
     assert "Parsing exhibit directory: tour" in result.stderr
 
 
+def test_primary_source_sets_nest_clips(tmp_path):
+    (tmp_path / "set").mkdir()
+    (tmp_path / "set.md").write_text("# Set\n\n## Introduction\nHi\n")
+    (tmp_path / "set" / "1-clip.md").write_text("# Clip\n\n## Guid\ncpb-aacip-1\n")
+    result = runner.invoke(app, ["primary-source-sets", str(tmp_path), "--compact"])
+    assert result.exit_code == 0
+    (source_set,) = json.loads(result.stdout)
+    assert source_set["Introduction"] == "Hi"
+    assert source_set["children"][0]["Guid"] == "cpb-aacip-1"
+
+
 def test_snippet_commands_read_stdin_and_write_files(tmp_path):
     out = tmp_path / "out.json"
     result = runner.invoke(

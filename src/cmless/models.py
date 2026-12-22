@@ -48,6 +48,24 @@ class Exhibit(CMLess):
     children: list['Exhibit'] | None = None
 
 
+class PrimarySourceSet(CMLess):
+    """Primary source set model for CMLess documents; clips are its children"""
+
+    introduction: str | None = Field(None, alias="Introduction")
+    cover: str | None = Field(None, alias="Cover")
+    thumbnail: str | None = Field(None, alias="Thumbnail")
+    references: str | None = Field(None, alias="References")
+    author: str | None = Field(None, alias="Author")
+    subjects: str | None = Field(None, alias="Subjects")
+    teachingtips: str | None = Field(None, alias="Teachingtips")
+    additionalresources: str | None = Field(None, alias="Additionalresources")
+    pdflink: str | None = Field(None, alias="Pdflink")
+    guid: str | None = Field(None, alias="Guid")
+    cliptime: str | None = Field(None, alias="Cliptime")
+    youmayalsolike: str | None = Field(None, alias="Youmayalsolike")
+    children: list['PrimarySourceSet'] | None = None
+
+
 class Author(BaseModel):
     """Author model for CMLess documents"""
 

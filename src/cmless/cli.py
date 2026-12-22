@@ -18,6 +18,7 @@ from .parse import (
     parse_collections,
     parse_exhibits,
     parse_featured_markdown,
+    parse_primary_source_sets,
     parse_records_markdown,
     pasre_authors_markdown,
 )
@@ -131,6 +132,16 @@ def exhibits(
 ) -> None:
     """Parse every exhibit in DIRECTORY, including pages in same-named subdirectories."""
     _emit(_quiet(parse_exhibits, str(directory)), output, compact)
+
+
+@app.command()
+def primary_source_sets(
+    directory: DirectoryArgument,
+    output: OutputOption = None,
+    compact: CompactOption = False,
+) -> None:
+    """Parse every primary source set in DIRECTORY, including clips in same-named subdirectories."""
+    _emit(_quiet(parse_primary_source_sets, str(directory)), output, compact)
 
 
 @app.command()

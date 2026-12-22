@@ -1,5 +1,6 @@
-from cmless.models import Author, Collection, Exhibit
+from cmless.models import Author, Collection, Exhibit, PrimarySourceSet
 from cmless.parse import (
+    parse_primary_source_sets,
     markdownify,
     parse_cmless,
     parse_cmless_thumbnail,
@@ -76,6 +77,32 @@ class TestParseExhibits:
         write(tmp_path / "bad.md", "# Bad\n\n## Nonsense\nx\n")
         write(tmp_path / "good.md", "# Good\n")
         assert [e.slug for e in parse_exhibits(str(tmp_path))] == ["good"]
+
+
+class TestParsePrimarySourceSets:
+    def test_clips_are_children_in_numeric_order_and_headings_are_normalized(
+        self, tmp_path
+    ):
+        write(tmp_path / "set.md", "# Set\n\n## Introduction\nHi\n\n## Youmayalsolike \n- a,b\n")
+        write(tmp_path / "set" / "10-b.md", "# Ten\n\n## Guid\ncpb-aacip-1\n")
+        write(
+            tmp_path / "set" / "2-a.md",
+            "# Two\n\n## Cover.\nhttp://x/img.jpg\n\n## Cliptime\n1,2\n",
+        )
+        (source_set,) = parse_primary_source_sets(str(tmp_path))
+        assert isinstance(source_set, PrimarySourceSet)
+        assert (source_set.slug, source_set.introduction, source_set.youmayalsolike) == (
+            "set",
+            "Hi",
+            "- a,b",
+        )
+        assert [c.slug for c in source_set.children] == ["2-a", "10-b"]
+        assert source_set.children[0].cover == "http://x/img.jpg"
+
+    def test_invalid_file_is_skipped(self, tmp_path):
+        write(tmp_path / "good.md", "# Good\n")
+        write(tmp_path / "bad.md", "# Bad\n\n## Nonsense\nx\n")
+        assert [s.slug for s in parse_primary_source_sets(str(tmp_path))] == ["good"]
 
 
 class TestParseCmlessThumbnail:
