@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import re
-from .models import Collection, Exhibit, Author, PrimarySourceSet
+
+from .models import Author, Collection, Exhibit, PrimarySourceSet
 
 
 def parse_cmless(file):
@@ -161,7 +162,9 @@ def parse_primary_source_sets(directory: str) -> list[PrimarySourceSet]:
         clips_path = path.join(directory, slug)
         if path.isdir(clips_path):
             clips = []
-            for clip_file in sorted(f for f in listdir(clips_path) if f.endswith('.md')):
+            for clip_file in sorted(
+                f for f in listdir(clips_path) if f.endswith('.md')
+            ):
                 clip_slug = clip_file.removesuffix('.md')
                 try:
                     clips.append(

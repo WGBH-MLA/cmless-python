@@ -3,9 +3,10 @@
 import contextlib
 import json
 import sys
+from collections.abc import Callable
 from enum import StrEnum
 from pathlib import Path
-from typing import Annotated, Any, Callable
+from typing import Annotated, Any
 
 import typer
 from pydantic import BaseModel
@@ -87,9 +88,7 @@ def _quiet[T](func: Callable[..., T], *args: Any) -> T:
 
 @app.command()
 def parse(
-    file: Annotated[
-        Path, typer.Argument(exists=True, dir_okay=False, readable=True)
-    ],
+    file: Annotated[Path, typer.Argument(exists=True, dir_okay=False, readable=True)],
     model: Annotated[
         ModelName,
         typer.Option(

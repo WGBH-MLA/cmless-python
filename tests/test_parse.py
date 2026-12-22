@@ -1,12 +1,12 @@
 from cmless.models import Author, Collection, Exhibit, PrimarySourceSet
 from cmless.parse import (
-    parse_primary_source_sets,
     markdownify,
     parse_cmless,
     parse_cmless_thumbnail,
     parse_collections,
     parse_exhibits,
     parse_featured_markdown,
+    parse_primary_source_sets,
     parse_records_markdown,
     pasre_authors_markdown,
 )
@@ -83,7 +83,10 @@ class TestParsePrimarySourceSets:
     def test_clips_are_children_in_numeric_order_and_headings_are_normalized(
         self, tmp_path
     ):
-        write(tmp_path / "set.md", "# Set\n\n## Introduction\nHi\n\n## Youmayalsolike \n- a,b\n")
+        write(
+            tmp_path / "set.md",
+            "# Set\n\n## Introduction\nHi\n\n## Youmayalsolike \n- a,b\n",
+        )
         write(tmp_path / "set" / "10-b.md", "# Ten\n\n## Guid\ncpb-aacip-1\n")
         write(
             tmp_path / "set" / "2-a.md",
@@ -91,7 +94,11 @@ class TestParsePrimarySourceSets:
         )
         (source_set,) = parse_primary_source_sets(str(tmp_path))
         assert isinstance(source_set, PrimarySourceSet)
-        assert (source_set.slug, source_set.introduction, source_set.youmayalsolike) == (
+        assert (
+            source_set.slug,
+            source_set.introduction,
+            source_set.youmayalsolike,
+        ) == (
             "set",
             "Hi",
             "- a,b",
@@ -169,7 +176,9 @@ class TestParseAuthorsMarkdown:
             '- <a class="name">Sam</a>'
         )
         assert pasre_authors_markdown(text) == [
-            Author(name="Kate Mitchell", title="Junior Fellow", image="http://img/kate.jpg"),
+            Author(
+                name="Kate Mitchell", title="Junior Fellow", image="http://img/kate.jpg"
+            ),
             Author(name="Sam"),
         ]
 

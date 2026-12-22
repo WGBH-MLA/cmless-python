@@ -1,6 +1,5 @@
-from pydantic import BaseModel, Field, ConfigDict, ValidationError, AfterValidator
-from typing import Annotated
 import markdown as md
+from pydantic import BaseModel, ConfigDict, Field
 
 
 def parse_markdown(text: str) -> dict:
